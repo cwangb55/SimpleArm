@@ -1,0 +1,5 @@
+I purchased the "25Kg Load RC Tank V3 Mecanum Wheel Robot Car for Arduino Robot DIY Kit with Encoder Motor and Ps2 Handle Programmable robot Kit" (https://www.aliexpress.us/item/3256805896729950.html?gatewayAdapt=glo2usa4itemAdapt), with 1:30 Encoder version. I found the hardware description from https://www.7gp.cn/archives/308. (Even though the product says V3, my board looks more like V5.5 shown in 7gp.cn.) 
+
+The main code is Qgp.ino, which is based on examples from the motor driver library (https://www.7gp.cn/wp-content/uploads/2021/03/QGPMakerMotorShield_V5.2.zip). I updated QGPMaker_Encoder.h into QGPMaker_Encoder2.h in order to get previous tick and time, in order to calculate RPM and total distance (rotations) since reset time.
+
+In Qgp.ino, I used text-based protocol similar to GRBL. In addition to servo motor controls, I also include the DC motor controls for driving the 4 wheels of the car (as my end goal is to have a mobile mnaipulator), but they are not used for this Simple Arm project.

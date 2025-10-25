@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="simple_arm">
+
+    <!-- Import simple_arm -->
+    <xacro:include filename="$(find simple_arm)/urdf/simple_arm_property.xacro"/>
+    <xacro:include filename="$(find simple_arm)/urdf/simple_arm_description.urdf.xacro"/>
+
+    <xacro:simple_arm/>
+
+    <!-- create link fixed to the "world" -->
+    <link name="world"/>
+    <!-- <joint name="car_joint" type="fixed">
+        <parent link="world"/>
+        <child link="car_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+    </joint> -->
+    <joint name="base_joint" type="fixed">
+        <parent link="world"/>
+        <child link="base_link"/>
+    </joint>
+
+    <!-- Import simple_arm ros2_control description -->
+    <xacro:include filename="$(find simple_arm)/ros2_control/simple_arm.ros2_control.xacro" />
+    <xacro:simple_arm_ros2_control name="simple_arm"/>
+
+</robot>

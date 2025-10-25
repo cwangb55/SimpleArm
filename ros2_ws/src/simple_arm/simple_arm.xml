@@ -1,0 +1,16 @@
+<library path="simple_arm">
+  <class name="simple_arm/RobotSystem"
+         type="simple_arm::RobotSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Robot hardware plugin for my simple arm.
+    </description>
+  </class>
+  <class name="simple_arm/RobotController"
+         type="simple_arm::RobotController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Robot controller plugin for my simple arm.
+    </description>
+  </class>
+</library>

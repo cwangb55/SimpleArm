@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "gdb",
+            "request": "attach",
+            "name": "Attach to gdbserver",
+            "executable": "/opt/ros/jazzy/lib/controller_manager/ros2_control_node",
+            "target": ":3000",
+            "remote": true,
+            "cwd": "${workspaceFolder}/install/simple_arm",
+            "valuesFormatting": "parseText", 
+            "gdbpath": "/usr/bin/gdb-multiarch",
+            "debugger_args": [
+                "-ex", "set solib-search-path /opt/ros/jazzy/lib:${workspaceFolder}/install/simple_arm/lib",
+                "-ex", "python import sys",
+                "-ex", "python sys.path.insert(0, '/usr/share/gcc/python')",
+                "-ex", "source /usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33-gdb.py",
+                "-ex", "set sysroot /",
+                "-ex", "set directories ${workspaceFolder}/install/simple_arm/include",
+                "-ex", "set directories ${workspaceFolder}/src/simple_arm",
+                "-ex", "set directories /opt/ros/jazzy",
+            ],
+        }
+    ]
+}

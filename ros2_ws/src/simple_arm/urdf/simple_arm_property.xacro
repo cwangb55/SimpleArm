@@ -1,0 +1,176 @@
+<?xml version="1.0"?>
+<robot name="simple_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- NOTE: joint limits are adjust based on initial angle, which may change upon calibration and pass in via ROS parameter -->
+    <!-- low_limit=-initial_angle, upper_limit=max_angle-initial_angle -->
+    <!-- My MG90S supports 180 degree rotation, but it does not respond for command with angle>170-->
+    <!-- My MG996R supports 270 degree rotation-->
+    <xacro:property name="mg90s_max_degree" value="160"/>
+    <xacro:property name="mg90s_resolution" value="${1/4096}"/>
+    <xacro:property name="mg90s_max_speed" value="${60/180*pi/0.1}"/>
+    <xacro:property name="mg996r_max_degree" value="160"/>
+    <xacro:property name="mg996r_resolution" value="${1/4096}"/>
+    <xacro:property name="mg996r_max_speed" value="${60/180*pi/0.19}"/>
+
+    <!-- motor spec for inertia calculation -->
+    <xacro:property name="mg90s_x" value="0.0228"/> <!-- Length of the car -->
+    <xacro:property name="mg90s_y" value="0.0122"/> <!-- Width (betwwen left and right wheels) of the car -->
+    <xacro:property name="mg90s_z" value="0.0285"/> <!-- Height of the car -->
+    <xacro:property name="mg90s_mass" value="0.0135"/> <!-- Mass of the base (kg) -->
+    <xacro:property name="mg996r_x" value="0.0407"/> <!-- Length of the car -->
+    <xacro:property name="mg996r_y" value="0.0197"/> <!-- Width (betwwen left and right wheels) of the car -->
+    <xacro:property name="mg996r_z" value="0.0429"/> <!-- Height of the car -->
+    <xacro:property name="mg996r_mass" value="0.055"/> <!-- Mass of the base (kg) -->
+    <xacro:property name="mg996r_effort" value="1"/> <!-- Assuming 6V: 11Kg*cm = 1.0787 N*m -->
+    <xacro:property name="mg90s_effort" value="0.2"/> <!-- Assuming 6V: 2.2Kg*cm = 0.2157 N*m -->
+
+    <!-- car: for inertia calculation, approximate as box; does not matter much as car is much more heavier than others -->
+    <xacro:property name="car_mass" value="1"/> <!-- Mass of the base (kg) -->
+    <xacro:property name="car_x" value="0.28"/> <!-- Length of the car -->
+    <xacro:property name="car_y" value="0.24"/> <!-- Width (betwwen left and right wheels) of the car -->
+    <xacro:property name="car_z" value="0.085"/> <!-- Height of the car -->
+
+    <!-- base: for inertia calculation, approximate as box; does not matter much as as base is fixed on the car -->
+    <xacro:property name="base_mass" value="0.1"/> <!-- Mass of the base (kg) -->
+    <xacro:property name="base_x" value="0.08"/> <!-- Width (between left and right wheels) of the base -->
+    <xacro:property name="base_y" value="0.08"/> <!-- Length of the base -->
+    <xacro:property name="base_z" value="0.0645"/> <!-- Height of the base -->
+    <!-- for base link: FIXME pending on final mounting position -->
+    <xacro:property name="base_car_x_offset" value="0.07"/> 
+    <xacro:property name="base_car_y_offset" value="0.07"/> 
+    <xacro:property name="base_car_z_offset" value="0.07"/> 
+
+    <!-- chest: for inertia calculation, approximate as box; does not matter much as as a big bearing 16008 is used -->
+    <xacro:property name="chest_mass" value="${mg996r_mass+0.090}"/> <!-- Mass of the chest (kg), including MG996R and 16003 bearing -->
+    <xacro:property name="chest_x" value="0.0564"/>
+    <xacro:property name="chest_y" value="0.0564"/>
+    <xacro:property name="chest_z" value="0.081"/> 
+    <!-- for chest joint, in relative to base origin-->
+    <xacro:property name="chest_joint_x_offset" value="0"/> 
+    <xacro:property name="chest_joint_y_offset" value="0"/> 
+    <xacro:property name="chest_joint_z_offset" value="0.0455"/> 
+    <xacro:property name="chest_joint_initial_degree" value="78"/> 
+
+    <xacro:property name="inner_arm_mass" value="${mg996r_mass+0.050+0.005*4}"/> <!-- Mass of the inner_arm, MG996R + arm A+B+GapSupport*2 + screws -->
+    <xacro:property name="inner_arm_x" value="0.18135"/> <!-- Length of the inner_arm -->
+    <xacro:property name="inner_arm_y" value="0.025"/> <!-- Width of the inner_arm -->
+    <xacro:property name="inner_arm_z" value="0.020"/> <!-- Height of the inner_arm -->
+    <xacro:property name="shoulder_joint_x_offset" value="0"/>
+    <xacro:property name="shoulder_joint_y_offset" value="0.0125"/>
+    <xacro:property name="shoulder_joint_z_offset" value="0.0585"/>
+    <xacro:property name="shoulder_joint_initial_degree" value="116"/>
+
+    <xacro:property name="outer_arm_mass" value="${mg90s_mass+0.009+0.0015*2}"/> <!-- Mass of the outer_arm, MG90S + arm + screws -->
+    <xacro:property name="outer_arm_x" value="0.1232"/> <!-- Length of the outer_arm -->
+    <xacro:property name="outer_arm_y" value="0.005"/> <!-- Width of the outer_arm -->
+    <xacro:property name="outer_arm_z" value="0.020"/> <!-- Height of the outer_arm -->
+    <xacro:property name="elbow_joint_x_offset" value="0.150"/>
+    <xacro:property name="elbow_joint_y_offset" value="-0.0215"/>
+    <xacro:property name="elbow_joint_z_offset" value="0"/>
+    <xacro:property name="elbow_joint_initial_degree" value="80"/> 
+
+    <xacro:property name="wrist_mass" value="${mg90s_mass+0.004+0.0015*2}"/> <!-- Mass of the outer_arm, MG90S + arm + screws -->
+    <xacro:property name="wrist_x" value="0.043"/>
+    <xacro:property name="wrist_y" value="0.020"/>
+    <xacro:property name="wrist_z" value="0.045"/> 
+    <!-- for wrist joint, in relative to outer arm origin-->
+    <xacro:property name="wrist_joint_x_offset" value="0.100"/> 
+    <xacro:property name="wrist_joint_y_offset" value="0"/> 
+    <xacro:property name="wrist_joint_z_offset" value="-0.009"/> 
+    <xacro:property name="wrist_joint_initial_degree" value="80"/> 
+
+    <xacro:property name="hand_mass" value="${mg996r_mass+0.006+0.0015*2}"/> <!-- Mass of the hand (kg), including MG996R and 16003 bearing -->
+    <xacro:property name="hand_x" value="0.043"/>
+    <xacro:property name="hand_y" value="0.035"/>
+    <xacro:property name="hand_z" value="0.0446"/> 
+    <!-- for hand joint, in relative to base origin-->
+    <xacro:property name="hand_joint_x_offset" value="0.022"/> 
+    <xacro:property name="hand_joint_y_offset" value="0.0113"/> 
+    <xacro:property name="hand_joint_z_offset" value="-0.0065"/> 
+    <xacro:property name="hand_joint_initial_degree" value="80"/> 
+
+    <xacro:property name="finger_mass" value="${0.003}"/> <!-- Mass of the finger (kg), including MG996R and 16003 bearing -->
+    <xacro:property name="finger_x" value="0.010"/>
+    <xacro:property name="finger_y" value="0.01"/>
+    <xacro:property name="finger_z" value="0"/> 
+    <!-- for finger joint, in relative to base origin-->
+    <xacro:property name="finger_joint_x_offset" value="0.00975"/> 
+    <xacro:property name="finger_joint_y_offset" value="-0.0125"/> 
+    <xacro:property name="finger_joint_z_offset" value="-0.029"/> 
+    <xacro:property name="finger_joint_max_degree" value="60"/> 
+    <xacro:property name="finger_joint_initial_degree" value="10"/> 
+
+    <xacro:property name="fingertip_mass" value="${0.003}"/> <!-- Mass of the fingertip (kg), including MG996R and 16003 bearing -->
+    <xacro:property name="fingertip_x" value="0.0135"/>
+    <xacro:property name="fingertip_y" value="0.030"/>
+    <xacro:property name="fingertip_z" value="0.009"/> 
+    <!-- for fingertip joint, in relative to base origin-->
+    <xacro:property name="fingertip_joint_x_offset" value="0"/> 
+    <xacro:property name="fingertip_joint_y_offset" value="-0.02"/> 
+    <xacro:property name="fingertip_joint_z_offset" value="0.002"/> 
+
+    <xacro:property name="fingerbone_mass" value="${0.001}"/> <!-- Mass of the fingerbone (kg), including MG996R and 16003 bearing -->
+    <xacro:property name="fingerbone_x" value="0.006"/>
+    <xacro:property name="fingerbone_y" value="0.026"/>
+    <xacro:property name="fingerbone_z" value="0.004"/> 
+    <!-- for fingerbone joint, in relative to base origin-->
+    <xacro:property name="fingerbone_joint_x_offset" value="0.00345"/> 
+    <xacro:property name="fingerbone_joint_y_offset" value="-0.009"/> 
+    <xacro:property name="fingerbone_joint_z_offset" value="-0.0465"/> 
+
+    <xacro:macro name="material_color" params="name r g b a">
+        <material name="${name}">
+        <color rgba="${r} ${g} ${b} ${a}"/>
+        </material>
+    </xacro:macro>
+
+    <xacro:material_color name="dark_gray" r="0.2" g="0.2" b="0.2" a="1.0"/>
+    <xacro:material_color name="light_gray" r="0.7" g="0.7" b="0.7" a="1.0"/>
+    <xacro:material_color name="cyan" r="0" g="1" b="1" a="1.0"/>
+    <xacro:material_color name="magenta" r="1" g="0" b="1" a="1.0"/>
+    <xacro:material_color name="yellow" r="1" g="1" b="0.0" a="1.0"/>
+
+    <!-- Macro to calculate inertial properties for a box shape -->
+    <xacro:macro name="box_inertia" params="m x y z">
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="${m}"/>
+            <inertia ixx="${m * (y*y + z*z) / 12}" ixy="0" ixz="0"
+                    iyy="${m * (x*x + z*z) / 12}" iyz="0"
+                    izz="${m * (x*x + y*y) / 12}"/>
+        </inertial>
+    </xacro:macro>
+    <!-- Macro to calculate inertial properties for two box shapes with x, y, z translation, but no rotation  -->
+    <xacro:macro name="two_box_inertia" params="ma la wa ha xa ya za mb lb wb hb xb yb zb">
+    
+        <xacro:property name="M" value="${ma + mb}"/>
+        <xacro:property name="XC" value="${(ma * xa + mb * xb) / M}"/>
+        <xacro:property name="YC" value="${(ma * ya + mb * yb) / M}"/>
+        <xacro:property name="ZC" value="${(ma * za + mb * zb) / M}"/>
+
+        <xacro:property name="dAx" value="${XC - xa}"/>
+        <xacro:property name="dAy" value="${YC - ya}"/>
+        <xacro:property name="dAz" value="${ZC - za}"/>
+        <xacro:property name="dBx" value="${XC - xb}"/>
+        <xacro:property name="dBy" value="${YC - yb}"/>
+        <xacro:property name="dBz" value="${ZC - zb}"/>
+        
+        <xacro:property name="Ixx_A" value="${1/12 * ma * (wa*wa + ha*ha) + ma * (dAy*dAy + dAz*dAz)}"/>
+        <xacro:property name="Ixx_B" value="${1/12 * mb * (wb*wb + hb*hb) + mb * (dBy*dBy + dBz*dBz)}"/>
+        <xacro:property name="Ixx" value="${Ixx_A + Ixx_B}"/>
+        
+        <xacro:property name="Iyy_A" value="${1/12 * ma * (la*la + ha*ha) + ma * (dAx*dAx + dAz*dAz)}"/>
+        <xacro:property name="Iyy_B" value="${1/12 * mb * (lb*lb + hb*hb) + mb * (dBx*dBx + dBz*dBz)}"/>
+        <xacro:property name="Iyy" value="${Iyy_A + Iyy_B}"/>
+
+        <xacro:property name="Izz_A" value="${1/12 * ma * (la*la + wa*wa) + ma * (dAx*dAx + dAy*dAy)}"/>
+        <xacro:property name="Izz_B" value="${1/12 * mb * (lb*lb + wb*wb) + mb * (dBx*dBx + dBy*dBy)}"/>
+        <xacro:property name="Izz" value="${Izz_A + Izz_B}"/>
+
+        <inertial>
+        <origin xyz="${XC} ${YC} ${ZC}" rpy="0 0 0"/> 
+        <mass value="${M}"/>
+        <inertia ixx="${Ixx}" ixy="0.0" ixz="0.0" iyy="${Iyy}" iyz="0.0" izz="${Izz}"/>
+        </inertial>
+    </xacro:macro>
+
+</robot>

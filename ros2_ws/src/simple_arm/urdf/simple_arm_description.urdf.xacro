@@ -1,0 +1,340 @@
+<?xml version="1.0"?>
+<robot name="simple_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="simple_arm">
+
+  <!--
+    <link name="car_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Qgp25kgRCTankSimple-Body.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${car_x} ${car_y} ${car_z}"/>
+            </geometry>
+            <origin xyz="0 0 ${car_z/2}" rpy="0 0 0"/>
+        </collision>
+        <xacro:box_inertia m="${car_mass}" x="${car_x}" y="${car_y}" z="${car_z}"/>
+    </link>
+  -->
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Base-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Base-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </collision>
+        <xacro:box_inertia m="${base_mass}" x="${base_x}" y="${base_y}" z="${base_z}"/>
+    </link>
+    <!-- <joint name="base_joint" type="fixed">
+        <parent link="car_link"/>
+        <child link="base_link"/>
+        <origin xyz="${base_car_offset} 0 ${car_z}" rpy="0 0 0"/>
+    </joint> -->
+
+    <link name="chest_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Chest-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="light_gray"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Chest-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${chest_mass}" x="${chest_x}" y="${chest_y}" z="${chest_z}"/> 
+    </link>
+    <joint name="chest_joint" type="revolute">
+        <parent link="base_link"/>
+        <child link="chest_link"/>
+        <origin xyz="${chest_joint_x_offset} ${chest_joint_y_offset} ${chest_joint_z_offset}" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="${chest_joint_initial_degree*pi/180}" lower="${(-mg996r_max_degree + chest_joint_initial_degree)*pi/180}"
+            effort="${mg996r_effort}" velocity="${mg996r_max_speed}"/>
+        <dynamics damping="0.5" friction="0.5"/>
+    </joint>
+    
+    <link name="inner_arm_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/InnerArm-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="cyan"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/InnerArm-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${inner_arm_mass}" x="${inner_arm_x}" y="${inner_arm_y}" z="${inner_arm_z}"/>
+    </link>
+    <joint name="shoulder_joint" type="revolute">
+        <parent link="chest_link"/>
+        <child link="inner_arm_link"/>
+        <origin xyz="${shoulder_joint_x_offset} ${shoulder_joint_y_offset} ${shoulder_joint_z_offset}" rpy="0 ${-pi/2} 0"/>
+        <axis xyz="0 1 0"/>
+        <limit upper="${shoulder_joint_initial_degree*pi/180}" lower="${(-mg996r_max_degree+shoulder_joint_initial_degree)*pi/180}"
+            effort="${mg996r_effort}" velocity="${mg996r_max_speed}"/>
+        <dynamics damping="0.5" friction="0.5"/>
+    </joint>
+
+    <link name="outer_arm_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/OuterArm-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="magenta"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/OuterArm-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${outer_arm_mass}" x="${outer_arm_x}" y="${outer_arm_y}" z="${outer_arm_z}"/> 
+    </link>
+    <joint name="elbow_joint" type="revolute">
+        <parent link="inner_arm_link"/>
+        <child link="outer_arm_link"/>
+        <origin xyz="${elbow_joint_x_offset} ${elbow_joint_y_offset} ${elbow_joint_z_offset}" rpy="${-pi/2} 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="${elbow_joint_initial_degree*pi/180}" lower="${(-mg996r_max_degree+elbow_joint_initial_degree)*pi/180}"
+            effort="${mg996r_effort}" velocity="${mg996r_max_speed}"/>
+        <dynamics damping="0.5" friction="0.5"/>
+    </joint>
+
+    <link name="wrist_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Wrist-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Wrist-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${wrist_mass}" x="${wrist_x}" y="${wrist_y}" z="${wrist_z}"/>
+    </link>
+    <joint name="wrist_joint" type="revolute">
+        <parent link="outer_arm_link"/>
+        <child link="wrist_link"/>
+        <origin xyz="${wrist_joint_x_offset} ${wrist_joint_y_offset} ${-wrist_joint_z_offset}" rpy="${pi/2} 0 0"/>
+        <axis xyz="0 1 0"/>
+        <limit upper="${wrist_joint_initial_degree*pi/180}" lower="${(-mg90s_max_degree+wrist_joint_initial_degree)*pi/180}"
+            effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+    </joint>
+
+    <link name="hand_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Hand-Assembly.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="cyan"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Hand-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${hand_mass}" x="${hand_x}" y="${hand_y}" z="${hand_z}"/>
+    </link>
+
+    <joint name="hand_joint" type="revolute">
+        <parent link="wrist_link"/>
+        <child link="hand_link"/>
+        <origin xyz="${hand_joint_x_offset} ${hand_joint_y_offset} ${-hand_joint_z_offset}" rpy="0 0 ${pi/2}"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="${hand_joint_initial_degree*pi/180}" lower="${(-mg90s_max_degree+hand_joint_initial_degree)*pi/180}"
+            effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+    </joint>
+
+    <link name="active_finger_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-ActiveGear.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Gear-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${finger_mass}" x="${finger_x}" y="${finger_y}" z="${finger_z}"/>
+    </link>
+    <joint name="active_finger_joint" type="revolute">
+        <parent link="hand_link"/>
+        <child link="active_finger_link"/>
+        <origin xyz="${finger_joint_x_offset} ${finger_joint_y_offset} ${finger_joint_z_offset}" rpy="${-pi/2} ${pi} 0"/>
+        <axis xyz="0 0 -1"/> 
+        <limit lower="${-finger_joint_initial_degree*pi/180}" upper="${(finger_joint_max_degree-finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+    </joint>
+
+    <link name="passive_finger_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-PassiveGear.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="magenta"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Gear-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${finger_mass}" x="${finger_x}" y="${finger_y}" z="${finger_z}"/>
+    </link>
+    <joint name="passive_finger_joint" type="revolute">
+        <parent link="hand_link"/>
+        <child link="passive_finger_link"/>
+        <origin xyz="${-finger_joint_x_offset} ${finger_joint_y_offset} ${finger_joint_z_offset}" rpy="${-pi/2} ${pi} 0"/>
+        <axis xyz="0 0 -1"/> 
+        <limit upper="${finger_joint_initial_degree*pi/180}" lower="${(-finger_joint_max_degree+finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+        <mimic joint="active_finger_joint" multiplier="-1.0" offset="0.0"/>
+    </joint> 
+
+    <link name="active_fingertip_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Body.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="magenta"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Body-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${fingertip_mass}" x="${fingertip_x}" y="${fingertip_y}" z="${fingertip_z}"/>
+    </link>
+    <joint name="active_fingertip_joint" type="revolute">
+        <parent link="active_finger_link"/>
+        <child link="active_fingertip_link"/>
+        <origin xyz="${fingertip_joint_x_offset} ${fingertip_joint_y_offset} ${fingertip_joint_z_offset}" rpy="0 0 0"/>
+        <axis xyz="0 0 -1"/> 
+        <limit upper="${finger_joint_initial_degree*pi/180}" lower="${(-finger_joint_max_degree+finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+        <mimic joint="active_finger_joint" multiplier="-1.0" offset="0.0"/>
+    </joint>
+    <link name="passive_fingertip_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Body.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Body-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+        </collision>
+        <xacro:box_inertia m="${fingertip_mass}" x="${fingertip_x}" y="${fingertip_y}" z="${fingertip_z}"/>
+    </link>
+
+    <joint name="passive_fingertip_joint" type="revolute">
+        <parent link="passive_finger_link"/>
+        <child link="passive_fingertip_link"/>xacro
+        <origin xyz="${-fingertip_joint_x_offset} ${fingertip_joint_y_offset} ${fingertip_joint_z_offset}" rpy="0 0 0"/>
+        <axis xyz="0 0 -1"/>
+        <limit upper="${finger_joint_initial_degree*pi/180}" lower="${(-finger_joint_max_degree+finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+        <mimic joint="active_finger_joint" multiplier="1.0" offset="0.0"/>
+    </joint> 
+
+
+    <link name="active_fingerbone_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Bone.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Bone-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+        </collision>
+        <xacro:box_inertia m="${fingerbone_mass}" x="${fingerbone_x}" y="${fingerbone_y}" z="${fingerbone_z}"/>
+    </link>
+
+    <joint name="active_fingerbone_joint" type="revolute">
+        <parent link="hand_link"/>
+        <child link="active_fingerbone_link"/>
+        <origin xyz="${fingerbone_joint_x_offset} ${fingerbone_joint_y_offset} ${fingerbone_joint_z_offset}" rpy="${pi/2} ${pi/2} 0"/>
+        <axis xyz="0 0 1"/> 
+        <limit upper="${finger_joint_initial_degree*pi/180}" lower="${(-finger_joint_max_degree+finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+        <mimic joint="active_finger_joint" multiplier="1.0" offset="0.0"/>
+    </joint>
+    <link name="passive_fingerbone_link">
+        <visual>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Bone.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+            <material name="magenta"/>
+        </visual>
+        <collision>
+            <geometry>
+                <mesh filename="package://simple_arm/mesh/Finger-Bone-BB.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+        </collision>
+        <xacro:box_inertia m="${fingerbone_mass}" x="${fingerbone_x}" y="${fingerbone_y}" z="${fingerbone_z}"/>
+    </link>
+
+    <joint name="passive_fingerbone_joint" type="revolute">
+        <parent link="hand_link"/>
+        <child link="passive_fingerbone_link"/>xacro
+        <origin xyz="${-fingerbone_joint_x_offset} ${fingerbone_joint_y_offset} ${fingerbone_joint_z_offset}" rpy="${-pi/2} ${-pi/2} 0"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="${finger_joint_initial_degree*pi/180}" lower="${(-finger_joint_max_degree+finger_joint_initial_degree)*pi/180}"
+           effort="${mg90s_effort}" velocity="${mg90s_max_speed}"/>
+        <mimic joint="active_finger_joint" multiplier="1.0" offset="0.0"/>
+    </joint> 
+
+    <!--
+   -->
+    <!-- =============================== -->
+    <!-- Gazebo Specific Properties      -->
+    <!-- =============================== -->
+    <!--
+    <gazebo>
+        <plugin name="gazebo_ros2_control" filename="libgz_ros2_control-system.so">
+            <parameters>$(find simple_arm)/config/ros2_controllers.yaml</parameters>
+        </plugin>
+    </gazebo>
+
+    <gazebo reference="base_link">
+        <material>Gazebo/Yellow</material>
+    </gazebo>
+    <gazebo reference="chest_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+    <gazebo reference="inner_arm_link">
+        <material>Gazebo/Red</material>
+    </gazebo>
+    <gazebo reference="outer_arm_link">
+        <material>Gazebo/Green</material>
+    </gazebo>
+    <gazebo reference="gripper_link">
+        <material>Gazebo/Blue</material>
+    </gazebo>
+    -->
+  </xacro:macro>
+</robot>

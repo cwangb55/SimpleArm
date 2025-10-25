@@ -1,0 +1,11 @@
+*/__pycache__
+*.FCBak
+*.gcode
+Qgp25kgRCTank.FCstd
+Qgp25kgRCTank-*.stl
+
+
+ros2_ws/build
+ros2_ws/install
+ros2_ws/log
+

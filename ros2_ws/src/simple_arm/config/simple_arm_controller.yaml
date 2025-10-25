@@ -1,0 +1,24 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 10  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+
+simple_arm_controller:
+  ros__parameters:
+    type: simple_arm/RobotController
+    joints:
+      - chest_joint
+      - shoulder_joint
+      - elbow_joint
+      - wrist_joint
+      - hand_joint
+      - active_finger_joint
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
